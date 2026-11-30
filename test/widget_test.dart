@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:centro_voluntariado/main.dart';
+
+void main() {
+  testWidgets('Exibe o registro de exemplo na lista', (tester) async {
+    await tester.pumpWidget(const CentroVoluntariadoApp());
+
+    expect(find.text('Ivo'), findsOneWidget);
+    expect(find.text('Plantio'), findsOneWidget);
+    expect(find.text('Manhã'), findsOneWidget);
+  });
+
+  testWidgets('Não salva campos vazios ou só com espaços', (tester) async {
+    await tester.pumpWidget(const CentroVoluntariadoApp());
+
+    await tester.tap(find.text('Novo registro'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), '   ');
+    await tester.tap(find.text('Cadastrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informe o campo Voluntário.'), findsOneWidget);
+    expect(find.text('Informe o campo Projeto.'), findsOneWidget);
+    expect(find.text('Informe o campo Turno.'), findsOneWidget);
+  });
+
+  testWidgets('Cadastra, edita sem duplicar e exclui', (tester) async {
+    await tester.pumpWidget(const CentroVoluntariadoApp());
+
+    // Cadastro
+    await tester.tap(find.text('Novo registro'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Ana');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Doação');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Tarde');
+    await tester.tap(find.text('Cadastrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('2 registros'), findsOneWidget);
+
+    // Edição
+    await tester.tap(find.text('Ana'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Ana Paula');
+    await tester.tap(find.text('Salvar alterações'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana Paula'), findsOneWidget);
+    expect(find.text('2 registros'), findsOneWidget);
+
+    // Exclusão
+    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana Paula'), findsNothing);
+    expect(find.text('1 registro'), findsOneWidget);
+  });
+}
