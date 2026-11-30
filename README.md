@@ -37,6 +37,17 @@ Use uma lista em memória, `StatefulWidget`, `setState` e navegação entre tela
 
 O app já abre com o registro de exemplo do enunciado (**Ivo · Plantio · Manhã**).
 
+### ✨ Recursos extras
+
+- 🔎 **Busca** instantânea e **filtro por turno** (Manhã / Tarde / Noite) com contadores.
+- 🗂️ **Agrupar por projeto** e ordenar por mais recentes ou A–Z (menu ⋮).
+- 📊 **Tela de estatísticas**: registros por projeto, por turno e voluntários mais ativos, com barras animadas.
+- 👆 **Segurar o card** abre um menu com Editar, Duplicar e Excluir.
+- 👀 **Pré-visualização ao vivo** no formulário, mostrando como o registro vai ficar na lista.
+- ↩️ **Desfazer** exclusão (de um registro ou de todos).
+- ✨ Animações: avatar que "voa" da lista para o formulário (Hero), destaque do registro recém-salvo e contadores animados.
+- 🌙 Modo escuro automático.
+
 ---
 
 ## 🗂️ Estrutura do projeto
@@ -46,9 +57,15 @@ O app já abre com o registro de exemplo do enunciado (**Ivo · Plantio · Manh�
 │   ├── main.dart                              # App, tema e tela inicial
 │   ├── models/
 │   │   └── registro.dart                      # Modelo: id, voluntário, projeto, turno
-│   └── screens/
-│       ├── lista_registros_screen.dart        # Listagem + exclusão (StatefulWidget)
-│       └── formulario_registro_screen.dart    # Cadastro e edição com validação
+│   ├── screens/
+│   │   ├── lista_registros_screen.dart        # Listagem, busca, filtros e exclusão
+│   │   ├── formulario_registro_screen.dart    # Cadastro e edição com validação
+│   │   └── estatisticas_screen.dart           # Resumo e gráficos de barras
+│   ├── utils/
+│   │   └── turnos.dart                        # Interpreta o texto do turno (ícone/filtro)
+│   └── widgets/
+│       ├── avatar_voluntario.dart             # Avatar colorido com a inicial
+│       └── etiqueta.dart                      # Etiqueta de projeto/turno
 ├── test/
 │   └── widget_test.dart                       # Testes de listagem, validação e CRUD
 ├── analysis_options.yaml

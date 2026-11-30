@@ -72,4 +72,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ana Paula'), findsOneWidget);
   });
+
+  testWidgets('Abre a tela de estatísticas', (tester) async {
+    await tester.pumpWidget(const CentroVoluntariadoApp());
+
+    await tester.tap(find.byIcon(Icons.insights));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Estatísticas'), findsOneWidget);
+    expect(find.text('Registros por projeto'), findsOneWidget);
+    expect(find.text('Plantio'), findsOneWidget);
+  });
+
+  testWidgets('Filtra por turno', (tester) async {
+    await tester.pumpWidget(const CentroVoluntariadoApp());
+
+    await tester.tap(find.text('Noite · 0'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ivo'), findsNothing);
+    expect(find.text('Nenhum resultado'), findsOneWidget);
+
+    await tester.tap(find.text('Todos · 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ivo'), findsOneWidget);
+  });
 }

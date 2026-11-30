@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/registro.dart';
+import '../utils/turnos.dart';
+import '../widgets/avatar_voluntario.dart';
+import '../widgets/etiqueta.dart';
 
 /// Tela de formulário usada tanto para CADASTRO quanto para EDIÇÃO.
 ///
@@ -11,6 +14,9 @@ class FormularioRegistroScreen extends StatefulWidget {
   final Registro? registro;
   final int? novoId;
 
+  /// Registro usado só para pré-preencher um NOVO cadastro (opção "Duplicar").
+  final Registro? modelo;
+
   /// Registros já cadastrados, usados para avisar sobre dados repetidos.
   final List<Registro> existentes;
 
@@ -18,6 +24,7 @@ class FormularioRegistroScreen extends StatefulWidget {
     super.key,
     this.registro,
     this.novoId,
+    this.modelo,
     this.existentes = const [],
   }) : assert(registro != null || novoId != null);
 
@@ -37,16 +44,28 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
 
   bool get _editando => widget.registro != null;
 
+  /// Dados iniciais do formulário (edição ou duplicação).
+  Registro? get _inicial => widget.registro ?? widget.modelo;
+
   @override
   void initState() {
     super.initState();
     _voluntarioController =
-        TextEditingController(text: widget.registro?.voluntario ?? '');
-    _projetoController =
-        TextEditingController(text: widget.registro?.projeto ?? '');
-    _turnoController =
-        TextEditingController(text: widget.registro?.turno ?? '');
+        TextEditingController(text: _inicial?.voluntario ?? '');
+    _projetoController = TextEditingController(text: _inicial?.projeto ?? '');
+    _turnoController = TextEditingController(text: _inicial?.turno ?? '');
+
+    // Redesenha a pré-visualização a cada letra digitada.
+    for (final c in [
+      _voluntarioController,
+      _projetoController,
+      _turnoController,
+    ]) {
+      c.addListener(_atualizarPreview);
+    }
   }
+
+  void _atualizarPreview() => setState(() {});
 
   @override
   void dispose() {
@@ -58,7 +77,7 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
 
   /// Indica se o usuário mudou algo em relação ao estado inicial.
   bool get _temAlteracoes {
-    final r = widget.registro;
+    final r = _inicial;
     return _voluntarioController.text != (r?.voluntario ?? '') ||
         _projetoController.text != (r?.projeto ?? '') ||
         _turnoController.text != (r?.turno ?? '');
@@ -192,26 +211,16 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: cores.primaryContainer,
-                      child: Icon(
-                        _editando ? Icons.edit_note : Icons.person_add_alt_1,
-                        color: cores.onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        _editando
-                            ? 'Altere os dados e toque em salvar.'
-                            : 'Preencha os três campos para cadastrar.',
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ),
-                  ],
+                _PreVisualizacao(
+                  heroTag: _editando ? 'avatar-${widget.registro!.id}' : null,
+                  voluntario: _voluntarioController.text,
+                  projeto: _projetoController.text,
+                  turno: _turnoController.text,
+                  dica: _editando
+                      ? 'Altere os dados e toque em salvar.'
+                      : widget.modelo != null
+                          ? 'Cópia de um registro: ajuste o que precisar.'
+                          : 'Preencha os três campos para cadastrar.',
                 ),
                 const SizedBox(height: 28),
 
@@ -248,7 +257,7 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
                     titulo: 'Projetos já cadastrados',
                     opcoes: projetos,
                     controller: _projetoController,
-                    onEscolher: () => setState(() {}),
+                    onEscolher: () {},
                   ),
                 const SizedBox(height: 16),
 
@@ -258,7 +267,6 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
                   maxLength: 30,
-                  onChanged: (_) => setState(() {}),
                   onFieldSubmitted: (_) => _salvar(),
                   decoration: const InputDecoration(
                     labelText: 'Turno *',
@@ -271,7 +279,7 @@ class _FormularioRegistroScreenState extends State<FormularioRegistroScreen> {
                   titulo: 'Atalhos',
                   opcoes: _sugestoesTurno,
                   controller: _turnoController,
-                  onEscolher: () => setState(() {}),
+                  onEscolher: () {},
                 ),
 
                 const SizedBox(height: 12),
@@ -353,6 +361,105 @@ class _Sugestoes extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Cartão que mostra, enquanto o usuário digita, como o registro
+/// vai aparecer na lista.
+class _PreVisualizacao extends StatelessWidget {
+  final String? heroTag;
+  final String voluntario;
+  final String projeto;
+  final String turno;
+  final String dica;
+
+  const _PreVisualizacao({
+    required this.heroTag,
+    required this.voluntario,
+    required this.projeto,
+    required this.turno,
+    required this.dica,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final avatar = AvatarVoluntario(nome: voluntario, raio: 30);
+    final nome = voluntario.trim();
+
+    return Card(
+      elevation: 0,
+      color: cores.primaryContainer.withValues(alpha: 0.45),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.visibility_outlined,
+                    size: 16, color: cores.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Text(
+                  'Pré-visualização',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: cores.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                heroTag != null ? Hero(tag: heroTag!, child: avatar) : avatar,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nome.isEmpty ? 'Nome do voluntário' : nome,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: nome.isEmpty ? cores.outline : null,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Etiqueta(
+                            icone: Icons.eco_outlined,
+                            texto: projeto.trim().isEmpty
+                                ? 'Projeto'
+                                : projeto.trim(),
+                            fundo: cores.secondaryContainer,
+                            frente: cores.onSecondaryContainer,
+                          ),
+                          Etiqueta(
+                            icone: iconeDoTurno(turno),
+                            texto: turno.trim().isEmpty ? 'Turno' : turno.trim(),
+                            fundo: cores.tertiaryContainer,
+                            frente: cores.onTertiaryContainer,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(dica, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      ),
     );
   }
 }
