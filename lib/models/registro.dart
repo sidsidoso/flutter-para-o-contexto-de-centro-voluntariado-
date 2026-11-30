@@ -24,4 +24,21 @@ class Registro {
       turno: turno ?? this.turno,
     );
   }
+
+  /// Verifica se o registro contém o [termo] em qualquer um dos campos
+  /// (sem diferenciar maiúsculas de minúsculas). Usado na busca.
+  bool contem(String termo) {
+    final t = termo.trim().toLowerCase();
+    if (t.isEmpty) return true;
+    return voluntario.toLowerCase().contains(t) ||
+        projeto.toLowerCase().contains(t) ||
+        turno.toLowerCase().contains(t);
+  }
+
+  /// Dois registros são "iguais" quando os três campos coincidem,
+  /// ignorando maiúsculas/minúsculas e espaços nas pontas.
+  bool mesmosDados(String v, String p, String t) {
+    String n(String s) => s.trim().toLowerCase();
+    return n(voluntario) == n(v) && n(projeto) == n(p) && n(turno) == n(t);
+  }
 }

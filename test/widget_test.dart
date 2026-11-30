@@ -19,6 +19,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).at(0), '   ');
+    await tester.ensureVisible(find.text('Cadastrar'));
     await tester.tap(find.text('Cadastrar'));
     await tester.pumpAndSettle();
 
@@ -27,7 +28,8 @@ void main() {
     expect(find.text('Informe o campo Turno.'), findsOneWidget);
   });
 
-  testWidgets('Cadastra, edita sem duplicar e exclui', (tester) async {
+  testWidgets('Cadastra, edita sem duplicar, exclui e desfaz',
+      (tester) async {
     await tester.pumpWidget(const CentroVoluntariadoApp());
 
     // Cadastro
@@ -36,26 +38,38 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Ana');
     await tester.enterText(find.byType(TextFormField).at(1), 'Doação');
     await tester.enterText(find.byType(TextFormField).at(2), 'Tarde');
+    await tester.ensureVisible(find.text('Cadastrar'));
     await tester.tap(find.text('Cadastrar'));
     await tester.pumpAndSettle();
     expect(find.text('Ana'), findsOneWidget);
-    expect(find.text('2 registros'), findsOneWidget);
+    expect(find.text('Ivo'), findsOneWidget);
 
     // Edição
     await tester.tap(find.text('Ana'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Ana Paula');
+    await tester.ensureVisible(find.text('Salvar alterações'));
     await tester.tap(find.text('Salvar alterações'));
     await tester.pumpAndSettle();
     expect(find.text('Ana Paula'), findsOneWidget);
-    expect(find.text('2 registros'), findsOneWidget);
+    expect(find.text('Ana'), findsNothing);
 
-    // Exclusão
-    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    // Busca
+    await tester.enterText(find.byType(TextField).first, 'plantio');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    expect(find.text('Ivo'), findsOneWidget);
+    expect(find.text('Ana Paula'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pumpAndSettle();
+
+    // Exclusão (Ana Paula é a mais recente, aparece primeiro)
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
     await tester.pumpAndSettle();
     expect(find.text('Ana Paula'), findsNothing);
-    expect(find.text('1 registro'), findsOneWidget);
+
+    // Desfazer
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana Paula'), findsOneWidget);
   });
 }

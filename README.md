@@ -28,12 +28,12 @@ Use uma lista em memória, `StatefulWidget`, `setState` e navegação entre tela
 
 | Requisito | Onde está | Como foi feito |
 |---|---|---|
-| **Interface** | `lib/main.dart` e telas | Material 3 com tema verde, cabeçalho com contador de registros, cards arredondados, avatar com a inicial do voluntário, etiquetas com ícones e tela de lista vazia. |
-| **Listagem** | `lista_registros_screen.dart` | `ListView.builder` com um card por registro: **Voluntário** em destaque como título; **Projeto** e **Turno** como etiquetas complementares. |
-| **Cadastro** | `FloatingActionButton` “Novo registro” → `formulario_registro_screen.dart` | Abre o formulário com `Navigator.push`; ao salvar, o novo `Registro` volta para a lista e é adicionado com `setState`. |
-| **Edição** | Toque no card | Abre o mesmo formulário já preenchido. O registro é devolvido com o **mesmo `id`** (`copyWith`) e substitui o item na mesma posição — **sem duplicar**. |
-| **Exclusão** | Ícone 🗑️ no card **ou** deslizar o card para a esquerda | Pede confirmação em um diálogo e remove o item com `setState`. |
-| **Validação e atualização** | `validator` dos `TextFormField` | `valor.trim().isEmpty` bloqueia campos vazios ou só com espaços. Os textos são salvos já sem espaços extras. Toda operação chama `setState`, então a lista atualiza na hora, com aviso em `SnackBar`. |
+| **Interface** | `lib/main.dart` e telas | Material 3 com tema verde e **modo escuro automático**, cabeçalho com indicadores (nº de registros e de projetos), cards arredondados, avatar colorido com a inicial do voluntário, ícone do turno (☀️ manhã/tarde, 🌙 noite) e telas de lista vazia / sem resultado. |
+| **Listagem** | `lista_registros_screen.dart` | `ListView.builder` com um card por registro: **Voluntário** em destaque como título; **Projeto** e **Turno** como etiquetas complementares. Tem **busca** por qualquer campo e **ordenação** (mais recentes ou A–Z). |
+| **Cadastro** | `FloatingActionButton` “Novo registro” → `formulario_registro_screen.dart` | Abre o formulário com `Navigator.push`; ao salvar, o novo `Registro` volta para a lista e é adicionado com `setState`. Atalhos de turno (Manhã / Tarde / Noite) e de projetos já usados preenchem o campo de texto com um toque. |
+| **Edição** | Toque no card | Abre o mesmo formulário já preenchido. O registro é devolvido com o **mesmo `id`** (`copyWith`) e substitui o item na mesma posição — **sem duplicar**. Se sair com alterações não salvas, o app pergunta antes de descartar. |
+| **Exclusão** | Ícone 🗑️ no card **ou** deslizar o card para a esquerda | Remove o item com `setState` e mostra um `SnackBar` com o botão **Desfazer**, que devolve o registro à mesma posição. |
+| **Validação e atualização** | `validator` dos `TextFormField` | `valor.trim().isEmpty` bloqueia campos vazios ou só com espaços (mínimo de 2 letras). Os textos são salvos sem espaços extras. Se já existir um registro com os mesmos três dados, o app avisa antes de salvar. Toda operação chama `setState`, então a lista atualiza na hora. |
 
 O app já abre com o registro de exemplo do enunciado (**Ivo · Plantio · Manhã**).
 
@@ -96,4 +96,5 @@ flutter test
 2. Toque em **Novo registro**, tente salvar com os campos vazios ou só com espaços → aparecem as mensagens de erro.
 3. Preencha os três campos e toque em **Cadastrar** → o registro aparece na lista e o contador aumenta.
 4. Toque no registro, altere o nome e toque em **Salvar alterações** → o item é atualizado no mesmo lugar, sem duplicar.
-5. Toque no ícone 🗑️ (ou deslize o card para a esquerda) e confirme → o registro sai da lista.
+5. Digite na busca (ex.: “plantio”) → a lista filtra na hora.
+6. Toque no ícone 🗑️ (ou deslize o card para a esquerda) → o registro sai da lista; toque em **Desfazer** para trazê-lo de volta.
